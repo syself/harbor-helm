@@ -185,25 +185,9 @@ app: "{{ template "harbor.name" . }}"
   {{- end }}
 {{- end -}}
 
-
-{{- define "harbor.redis.usernamefromsecret" -}}
-  {{- $existingSecret := (lookup "v1" "Secret"  .Release.Namespace (.Values.redis.external.existingSecret)) -}}
-  {{- if and (not (empty $existingSecret)) (hasKey $existingSecret.data "REDIS_USERNAME") -}}
-    {{- printf "%s" ($existingSecret.data.REDIS_USERNAME | b64dec | trim ) }}
-  {{- end -}}
-{{- end -}}
-
-{{- define "harbor.redis.pwdfromsecret" -}}
-  {{- (lookup "v1" "Secret"  .Release.Namespace (.Values.redis.external.existingSecret)).data.REDIS_PASSWORD  | b64dec }}
-{{- end -}}
-
 {{- define "harbor.redis.cred" -}}
   {{- with .Values.redis }}
-    {{- if (and (eq .type "external" ) (.external.existingSecret)) }}
-      {{- printf "%s:%s@" (include "harbor.redis.usernamefromsecret" $) (include "harbor.redis.pwdfromsecret" $) -}}
-    {{- else }}
-      {{- ternary (printf "%s:%s@" (.external.username | urlquery) (.external.password | urlquery)) "" (and (eq .type "external" ) (not (not .external.password))) }}
-    {{- end }}
+    {{- ternary (printf "%s:%s@" (.external.username | urlquery) (.external.password | urlquery)) "" (and (eq .type "external" ) (not (not .external.password))) }}
   {{- end }}
 {{- end -}}
 

@@ -94,6 +94,13 @@ spec:
               name: {{ .Values.existingSecretAdminPassword }}
               key: {{ .Values.existingSecretAdminPasswordKey }}
         {{- end }}
+        {{- if and (eq .Values.redis.type "external") .Values.redis.external.urlSecret }}
+        - name: HARBOR_REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.redis.external.urlSecret }}
+              key: {{ required "redis.external.urlSecretKeys.exporter is required when redis.external.urlSecret is set" .Values.redis.external.urlSecretKeys.exporter }}
+        {{- end }}
         {{- with .Values.exporter.extraEnvVars }}
         {{- toYaml . | nindent 8 }}
         {{- end }}

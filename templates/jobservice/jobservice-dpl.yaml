@@ -120,6 +120,29 @@ spec:
                 name: {{ .Values.registry.credentials.existingSecret }}
                 key: REGISTRY_PASSWD
           {{- end }}
+          {{- if and (eq .Values.redis.type "external") .Values.redis.external.urlSecret }}
+          - name: JOB_SERVICE_POOL_REDIS_URL
+            valueFrom:
+              secretKeyRef:
+                name: {{ .Values.redis.external.urlSecret }}
+                key: {{ required "redis.external.urlSecretKeys.jobservice is required when redis.external.urlSecret is set" .Values.redis.external.urlSecretKeys.jobservice }}
+          {{- if and .Values.cache.enabled .Values.redis.external.urlSecretKeys.core }}
+          - name: _REDIS_URL_CORE
+            valueFrom:
+              secretKeyRef:
+                name: {{ .Values.redis.external.urlSecret }}
+                key: {{ .Values.redis.external.urlSecretKeys.core }}
+                optional: true
+          {{- end }}
+          {{- if and .Values.redis.external.cacheLayerDatabaseIndex .Values.redis.external.urlSecretKeys.cache }}
+          - name: _REDIS_URL_CACHE_LAYER
+            valueFrom:
+              secretKeyRef:
+                name: {{ .Values.redis.external.urlSecret }}
+                key: {{ .Values.redis.external.urlSecretKeys.cache }}
+                optional: true
+          {{- end }}
+          {{- end }}
 {{- with .Values.jobservice.extraEnvVars }}
 {{- toYaml . | nindent 10 }}
 {{- end }}

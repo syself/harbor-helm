@@ -1086,8 +1086,20 @@ redis:
     # username field can be an empty string, and it will be authenticated against the default user
     username: ""
     password: ""
-    # If using existingSecret, the key must be REDIS_PASSWORD, if ACL mode enabled, also inlcudes data of username, the keys must be REDIS_USERNAME
+    # If using existingSecret, the key must be REDIS_PASSWORD, if ACL mode enabled, also includes data of username, the keys must be REDIS_USERNAME.
+    # This secret is used for registry REDIS_PASSWORD env injection.
     existingSecret: ""
+    # Existing secret that contains pre-built Redis URLs for external Redis consumers.
+    urlSecret: ""
+    # Key mapping inside redis.external.urlSecret
+    urlSecretKeys:
+      core: REDIS_URL_CORE
+      reg: REDIS_URL_REG
+      jobservice: REDIS_URL_JOBSERVICE
+      trivy: REDIS_URL_TRIVY
+      exporter: REDIS_URL_EXPORTER
+      harbor: REDIS_URL_HARBOR
+      cache: REDIS_URL_CACHE_LAYER
   ## Additional deployment annotations
   podAnnotations: {}
   ## Additional deployment labels

@@ -141,6 +141,34 @@ spec:
                 name: {{ .Values.registry.credentials.existingSecret }}
                 key: REGISTRY_PASSWD
           {{- end }}
+          {{- if and (eq .Values.redis.type "external") .Values.redis.external.urlSecret }}
+          - name: _REDIS_URL_CORE
+            valueFrom:
+              secretKeyRef:
+                name: {{ .Values.redis.external.urlSecret }}
+                key: {{ required "redis.external.urlSecretKeys.core is required when redis.external.urlSecret is set" .Values.redis.external.urlSecretKeys.core }}
+          - name: _REDIS_URL_REG
+            valueFrom:
+              secretKeyRef:
+                name: {{ .Values.redis.external.urlSecret }}
+                key: {{ required "redis.external.urlSecretKeys.reg is required when redis.external.urlSecret is set" .Values.redis.external.urlSecretKeys.reg }}
+          {{- if and .Values.redis.external.harborDatabaseIndex .Values.redis.external.urlSecretKeys.harbor }}
+          - name: _REDIS_URL_HARBOR
+            valueFrom:
+              secretKeyRef:
+                name: {{ .Values.redis.external.urlSecret }}
+                key: {{ .Values.redis.external.urlSecretKeys.harbor }}
+                optional: true
+          {{- end }}
+          {{- if and .Values.redis.external.cacheLayerDatabaseIndex .Values.redis.external.urlSecretKeys.cache }}
+          - name: _REDIS_URL_CACHE_LAYER
+            valueFrom:
+              secretKeyRef:
+                name: {{ .Values.redis.external.urlSecret }}
+                key: {{ .Values.redis.external.urlSecretKeys.cache }}
+                optional: true
+          {{- end }}
+          {{- end }}
           {{- if .Values.core.existingXsrfSecret }}
           - name: CSRF_KEY
             valueFrom:

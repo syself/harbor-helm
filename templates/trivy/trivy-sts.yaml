@@ -125,18 +125,33 @@ spec:
             - name: "SCANNER_REDIS_URL"
               valueFrom:
                 secretKeyRef:
+                  {{- if and (eq .Values.redis.type "external") .Values.redis.external.urlSecret }}
+                  name: {{ .Values.redis.external.urlSecret }}
+                  key: {{ required "redis.external.urlSecretKeys.trivy is required when redis.external.urlSecret is set" .Values.redis.external.urlSecretKeys.trivy }}
+                  {{- else }}
                   name: {{ template "harbor.trivy" . }}
                   key: redisURL
+                  {{- end }}
             - name: "SCANNER_STORE_REDIS_URL"
               valueFrom:
                 secretKeyRef:
+                  {{- if and (eq .Values.redis.type "external") .Values.redis.external.urlSecret }}
+                  name: {{ .Values.redis.external.urlSecret }}
+                  key: {{ required "redis.external.urlSecretKeys.trivy is required when redis.external.urlSecret is set" .Values.redis.external.urlSecretKeys.trivy }}
+                  {{- else }}
                   name: {{ template "harbor.trivy" . }}
                   key: redisURL
+                  {{- end }}
             - name: "SCANNER_JOB_QUEUE_REDIS_URL"
               valueFrom:
                 secretKeyRef:
+                  {{- if and (eq .Values.redis.type "external") .Values.redis.external.urlSecret }}
+                  name: {{ .Values.redis.external.urlSecret }}
+                  key: {{ required "redis.external.urlSecretKeys.trivy is required when redis.external.urlSecret is set" .Values.redis.external.urlSecretKeys.trivy }}
+                  {{- else }}
                   name: {{ template "harbor.trivy" . }}
                   key: redisURL
+                  {{- end }}
 {{- with .Values.trivy.extraEnvVars }}
 {{- toYaml . | nindent 12 }}
 {{- end }}
